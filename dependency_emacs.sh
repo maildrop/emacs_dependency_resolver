@@ -46,9 +46,9 @@ dependecy_resolve()
     fi
 }
 
+
 cleanup_depenency_list;
 for f in ${dependency_dlls} ${w32_imeadv_dlls} ; do
-    echo $f;
     dependecy_resolve "$f";
 done;
 
@@ -57,9 +57,18 @@ done;
 if [ ! -d ./dest ] ; then
     mkdir ./dest
 fi
-for f in $(cat .deplist/*.list | sort | uniq ) ; do
-    echo $f
-    cp --preserve=timestamps $f ./dest
-done
 
-          
+echo copy files:  
+for f in $(cat .deplist/*.list | sed 's/[[:space:]]*$//'| sort | uniq ) ; do
+    echo " $f" 
+    if [ -f "$f" ] ; then 
+        cp --preserve=timestamps "$f" ./dest
+    else
+        echo cannot find "$f"
+    fi
+done
+echo done
+
+# Local Variables:
+# coding: utf-8-unix
+# End:
