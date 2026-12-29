@@ -1,36 +1,40 @@
-MSYS2 ���ŁAemacs ���r���h�����ۂɕK�v�� dll �����W���邽�߂̂��̂ł��B
+MSYS2 環境で、emacs をビルドした際に必要な dll を収集するためのものです。
 
-MSYS2 �� pacman -Su ���ăA�b�v�f�[�g�����ۂɁAdependency walker �ŁA�m
-�F���ăR�s�[����̂���ςŁAdll �̎��W�Ń~�X��h�����߂ɁA���܂����B
+MSYS2 で pacman -Su してアップデートした際に、dependency walker で、確
+認してコピーするのが大変で、dll の収集でミスを防ぐために、作りました。
 
-�����o�O�j
-emacs �̖����I�ȃ����N�t�@�C�������W���邱�Ƃ��o���Ȃ����߂ɁA�K�v�Ǝv
-����t�@�C�����ꊇ�łƂ��Ă��܂��B���̖����I�ȃ����N���s���t�@�C���́A
-dependency_emacs.sh �Ƀn�[�h�R�[�h����Ă���̂ŁA�K�v�ɉ����āA�ύX��
-�K�v�ł��B
+多分バグ）
+emacs の明示的なリンクファイルを収集することが出来ないために、必要と思
+われるファイルを一括でとってきます。この明示的なリンクを行うファイルは、
+dependency_emacs.sh にハードコードされているので、必要に応じて、変更が
+必要です。
 
-���j
- cp �Ńt�@�C�����R�s�[����̂ŁA�^�C���X�^���v���X�V����Ă��܂��B
+解決済み）
+ cp でファイルをコピーするので、タイムスタンプが更新されてしまう。
+ --preserve=timestamps オプションを追加して、タイムスタンプの保存をするようにした。
 
-���� �t�@�C���̐��� ����
+＝＝ ファイルの説明 ＝＝
 
 Makefile
- make (all) �ŁAemacs.exe �ɕK�v�Ȉˑ�dll�t�@�C����T���āA dest �f�B���N�g���ɃR�s�[����B
- make clean �ŁA��Ɨp�f�B���N�g�����폜����B
+ make (all) で、emacs.exe に必要な依存dllファイルを探して、 dest ディレクトリにコピーする。
+ make clean で、作業用ディレクトリを削除する。
 
 dependency_emacs.sh
- emacs ���ˑ����Ă��� dll ��T���ăR�s�[���Ă���B make all ���̎��̂͂���B
- deprslv.sh ( dependency resolver �̂���j���g���āA�ˑ��֌W�𒲂ׂ���A
-.deplist �f�B���N�g���̉��� *.list �t�@�C�����������āA dest �f�B���N�g����
-�edll ���R�s�[����B
+ emacs が依存している dll を探してコピーしてくる。 make all 時の実体はこれ。
+ deprslv.sh ( dependency resolver のつもり）を使って、依存関係を調べた後、
+.deplist ディレクトリの下の *.list ファイルを結合して、 dest ディレクトリに
+各dll をコピーする。
 
 deprslv.sh [dllfile]
-����� dll ��(�ÖٓI�����N�ɂ���āj�ˑ����Ă��� dll �ƁA���ꂪ�ˑ����Ă��� dll �� �ċA�I�ɒ��ׂ�B
-���ʂ́A .deplist �f�B���N�g���� �t�@�C����.list �̌`�ŕۑ������B
+特定の dll が(暗黙的リンクによって）依存している dll と、それが依存している dll を 再帰的に調べる。
+結果は、 .deplist ディレクトリに ファイル名.list の形で保存される。
 
 ldd_filter.pl
-deprslv.sh �̓����Ŏg�p����t�B���^
- deprslv.sh �͓����ŁA ldd �ɂ���āADLL �𒲍����Ă��邪�A���̌��ʂ�
-���`���āAWindows �� System �f�B���N�g���̃t�@�C�������O����t�B���^�B 
+deprslv.sh の内部で使用するフィルタ
+ deprslv.sh は内部で、 ldd を使用してDLL の依存関係を調査している
+ その結果を整形して、Windows の System ディレクトリのファイルを除外するフィルタ。 
 
 
+;; Local Variables:
+;; coding: utf-8-unix
+;; End:
